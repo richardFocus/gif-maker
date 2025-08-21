@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, Menu } from 'electron';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createWriteStream } from 'node:fs';
@@ -30,16 +30,24 @@ async function createWindow() {
       nodeIntegration: false,
       sandbox: false,
     },
+    autoHideMenuBar: true,
     show: false,
   });
 
+  // Remove menu bar entirely
+  Menu.setApplicationMenu(null);
+  mainWindow.setMenuBarVisibility(false);
   mainWindow.on('ready-to-show', () => mainWindow?.show());
 
   if (isDev) {
     await mainWindow.loadURL('http://localhost:5173');
     mainWindow.webContents.openDevTools({ mode: 'detach' });
   } else {
-    await mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+    const indexPath = path.join(app.getAppPath(), 'dist', 'index.html');
+    mainWindow.webContents.on('did-fail-load', (_e, code, desc, url) => {
+      console.error('Renderer failed to load:', { code, desc, url, indexPath });
+    });
+    await mainWindow.loadFile(indexPath);
   }
 }
 

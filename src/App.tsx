@@ -8,7 +8,7 @@ export default function App() {
   const [hover, setHover] = useState(false)
   const [files, setFiles] = useState<string[]>([])
   const [dropped, setDropped] = useState<File[]>([])
-  const [delay, setDelay] = useState(100)
+  const [delay, setDelay] = useState(3000)
   const [status, setStatus] = useState<string>('')
 
   const onDrop = useCallback((ev: React.DragEvent) => {
