@@ -5,7 +5,7 @@
   "main": "electron/main.js",
   "type": "module",
   "scripts": {
-    "dev": "concurrently -k \"cross-env VITE_DEV_SERVER=true vite --host\" \"wait-on http://localhost:5173 && electron .\"",
+    "dev": "vite build && concurrently -k \"cross-env VITE_DEV_SERVER=true vite --host\" \"cross-env VITE_DEV_SERVER=true wait-on http://localhost:5173 && electron .\"",
     "dev:electron": "electron .",
     "dev:renderer": "vite --host",
     "build": "vite build",
@@ -43,7 +43,8 @@
     "files": [
       "electron/**",
       "dist/**",
-      "package.json"
+      "package.json",
+      "public/logo.jpg"
     ],
     "extraMetadata": {
       "main": "electron/main.js"

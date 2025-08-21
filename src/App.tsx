@@ -9,6 +9,7 @@ export default function App() {
   const [files, setFiles] = useState<string[]>([])
   const [dropped, setDropped] = useState<File[]>([])
   const [delay, setDelay] = useState(3000)
+  const [quality, setQuality] = useState(20) // 1(lowest)..30(highest)
   const [status, setStatus] = useState<string>('')
 
   const onDrop = useCallback((ev: React.DragEvent) => {
@@ -127,6 +128,18 @@ export default function App() {
 
   const clear = () => { setFiles([]); setDropped([]) }
 
+  const scaleFromQuality = (q:number) => {
+    const qq = Math.min(30, Math.max(1, q))
+    const step = 0.6/29 // 0.4..1.0 range across 29 steps
+    return Math.max(0.4, Math.min(1.0, 0.4 + (qq-1)*step))
+  }
+  const estimateSizeKB = () => {
+    const s = scaleFromQuality(quality)
+    // Rough estimate: scale affects pixels ~ s^2, apply exponent to bias; cap at 150KB
+    const est = Math.round(150 * Math.pow(s, 1.6))
+    return Math.max(10, Math.min(150, est))
+  }
+
   const make = async () => {
     setStatus('Creating GIF...')
     try {
@@ -143,12 +156,12 @@ export default function App() {
           console.error('API bridge missing makeGifFromBuffers. window.api =', (window as any).api)
           throw new Error('Renderer-preload out of sync. Please stop and restart "npm run dev" to reload preload.cjs')
         }
-        const res = await (window as any).api.makeGifFromBuffers(frames, delay)
+        const res = await (window as any).api.makeGifFromBuffers(frames, delay, quality, 150)
         setStatus(`Saved: ${res.outPath}`)
         return
       }
       if (files.length > 0) {
-        const res = await window.api.makeGif(files, delay)
+        const res = await window.api.makeGif(files, delay, quality, 150)
         setStatus(`Saved: ${res.outPath}`)
         return
       }
@@ -168,16 +181,22 @@ export default function App() {
           onDragLeave={onDragLeave}
           onDrop={onDrop}
         >
-          <div>
-            <div style={{fontSize: 18, fontWeight: 600}}>Drop images here</div>
-            <div style={{opacity: .8}}>(PNG/JPEG). They will be ordered by drop order.</div>
-            <div className="controls">
+          <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: 10, boxSizing: 'border-box' }}>
+            <div style={{fontSize: 18, fontWeight: 600, textAlign: 'center'}}>Drop images here</div>
+            <div style={{opacity: .8, textAlign: 'center', marginBottom: 8}}>(PNG/JPEG). Ordered by drop order.</div>
+            <div className="controls" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'center' }}>
               <button onClick={make} disabled={!(files.length || dropped.length)}>Create GIF</button>
               <button onClick={clear} disabled={!(files.length || dropped.length)}>Clear</button>
-              <label>
-                Frame delay (ms):{' '}
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                Frame delay (ms):
                 <input type="number" min={10} step={10} value={delay} onChange={e => setDelay(parseInt(e.target.value || '0') || 0)} />
               </label>
+              <label style={{ marginLeft: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
+                Quality (1=lowest, 30=highest):
+                <input style={{ width: 200 }} type="range" min={1} max={30} step={1} value={quality} onChange={e => setQuality(parseInt(e.target.value || '10'))} />
+                <span>{quality}</span>
+              </label>
+              <span style={{ marginLeft: 12, opacity: .8 }}>Est size: ~{estimateSizeKB()}KB (max 150KB)</span>
             </div>
             <div className="status">{status}</div>
           </div>
