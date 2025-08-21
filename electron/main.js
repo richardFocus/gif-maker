@@ -89,7 +89,7 @@ ipcMain.handle('make-gif', async (_event, args) => {
   const baseHeight = first.bitmap.height;
 
   const desktop = app.getPath('desktop');
-  const outName = `Dropped-${new Date().toISOString().replace(/[:.]/g, '-')}.gif`;
+  const outName = `${baseWidth}x${baseHeight}.gif`;
   const finalOutPath = path.join(desktop, outName);
 
   async function encodeTo(tempPath, scale = 1, quality = 10) {
@@ -185,7 +185,7 @@ ipcMain.handle('make-gif-from-buffers', async (_event, args) => {
     const baseHeight = firstImg.bitmap.height;
 
     const desktop = app.getPath('desktop');
-    const outName = `Dropped-${new Date().toISOString().replace(/[:.]/g, '-')}.gif`;
+    const outName = `${baseWidth}x${baseHeight}.gif`;
     const finalOutPath = path.join(desktop, outName);
 
     async function encodeTo(tempPath, scale = 1, quality = 10) {
