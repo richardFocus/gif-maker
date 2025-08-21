@@ -1,19 +1,62 @@
 {
   "name": "gif-maker",
   "version": "1.0.0",
-  "main": "server.js",
+  "description": "Builds an animated GIF from dropped images and saves to Desktop.",
+  "main": "electron/main.js",
+  "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "build:gif": "node server.js",
+    "dev": "concurrently -k \"cross-env VITE_DEV_SERVER=true vite --host\" \"wait-on http://localhost:5173 && electron .\"",
+    "dev:electron": "electron .",
+    "dev:renderer": "vite --host",
+    "build": "vite build",
+    "build:app": "vite build && electron-builder",
+    "start": "electron .",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "Builds an animated GIF from 4 images in ./tmp and saves to ./out/animated.gif",
   "dependencies": {
-    "express": "^5.1.0",
     "gif-encoder-2": "^1.0.5",
-    "jimp": "^1.6.0"
+    "jimp": "^1.6.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.11",
+    "@types/react": "^18.3.23",
+    "@types/react-dom": "^18.3.7",
+    "concurrently": "^9.2.0",
+    "cross-env": "^7.0.3",
+    "electron": "^30.5.1",
+    "electron-builder": "^24.13.3",
+    "typescript": "^5.9.2",
+    "vite": "^5.4.19",
+    "wait-on": "^7.2.0"
+  },
+  "build": {
+    "appId": "com.example.gifmaker",
+    "productName": "GIF Maker",
+    "files": [
+      "electron/**",
+      "dist/**",
+      "package.json"
+    ],
+    "extraMetadata": {
+      "main": "electron/main.js"
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.graphics-design"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ]
+    }
   }
 }
