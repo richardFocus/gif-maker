@@ -54,5 +54,6 @@ jobs:
           name: mac-app
           path: |
             dist/mac/*.app
+            dist/mac-*/**/*.app
           if-no-files-found: warn
 
