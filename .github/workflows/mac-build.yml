@@ -29,10 +29,12 @@ jobs:
         run: npm run build
 
       - name: Package mac app (unsigned)
-        run: npx electron-builder --mac
+        run: npx electron-builder --mac --publish never
         env:
           # Ensure builder doesn't try to auto-detect signing on CI
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # Prevent auto-publish/update info detection (no GH_TOKEN required)
+          GH_TOKEN: ''
           # Verbose logs for troubleshooting
           DEBUG: electron-builder
 
