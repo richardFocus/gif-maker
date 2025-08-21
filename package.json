@@ -1,0 +1,19 @@
+{
+  "name": "gif-maker",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build:gif": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Builds an animated GIF from 4 images in ./tmp and saves to ./out/animated.gif",
+  "dependencies": {
+    "express": "^5.1.0",
+    "gif-encoder-2": "^1.0.5",
+    "jimp": "^1.6.0"
+  }
+}
