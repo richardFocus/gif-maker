@@ -25,11 +25,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build mac artifacts (unsigned)
-        run: npm run build:mac
+      - name: Build renderer (Vite)
+        run: npm run build
+
+      - name: Package mac app (unsigned)
+        run: npx electron-builder --mac
         env:
           # Ensure builder doesn't try to auto-detect signing on CI
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # Verbose logs for troubleshooting
+          DEBUG: electron-builder
 
       - name: Upload dmg/zip artifacts
         uses: actions/upload-artifact@v4
@@ -40,7 +45,7 @@ jobs:
             dist/*.zip
           if-no-files-found: warn
 
-      - name: Upload .app bundle (zipped)
+      - name: Upload .app bundle
         if: always()
         uses: actions/upload-artifact@v4
         with:
